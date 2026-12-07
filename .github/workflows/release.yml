@@ -3,10 +3,8 @@ name: Sync Shadowrocket config
 on:
   schedule:
     - cron: "30 1 * * *" # 09:30 Asia/Shanghai
+    - cron: "8 5 7 12 *" # Initial schedule validation
   workflow_dispatch:
-  push:
-    branches: [release]
-    paths: [.github/workflows/release.yml]
 
 permissions:
   contents: write
