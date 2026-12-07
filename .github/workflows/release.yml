@@ -31,6 +31,19 @@ jobs:
           node - "$source_path" <<'NODE'
           const fs = require("node:fs");
 
+          function addLowRateChoice(section) {
+            return section.replace(/^[ \t]*[^#;=\s][^=\n]*=[ \t]*select[ \t]*,[^\n]*$/gmi, (line) => {
+              const fields = line.split(",");
+              const firstSetting = fields.findIndex((field, index) => index > 0 && /^[a-z][a-z\d_-]*[ \t]*=/i.test(field.trim()));
+              const choices = fields.slice(1, firstSetting === -1 ? fields.length : firstSetting);
+              const proxyIndex = choices.findIndex((choice) => choice.trim().toUpperCase() === "PROXY");
+              if (proxyIndex === -1 || choices.some((choice) => choice.trim() === "低倍率节点")) return line;
+
+              fields.splice(proxyIndex + 2, 0, "低倍率节点");
+              return fields.join(",");
+            });
+          }
+
           function customizeShadowrocket(source, rule, attribution) {
             const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
             const headers = [...normalized.matchAll(/^\[([^\]\n]+)\][ \t]*$/gm)];
@@ -51,7 +64,7 @@ jobs:
               const section = normalized.slice(header.index, end);
               if (name !== "proxy group") return [section];
 
-              const groups = section.replace(/^[ \t]*低倍率节点[ \t]*=[^\n]*\n?/gm, "");
+              const groups = addLowRateChoice(section).replace(/^[ \t]*低倍率节点[ \t]*=[^\n]*\n?/gm, "");
               const content = groups.replace(/\n+$/, "");
               const separator = groups.slice(content.length);
               return [content + "\n" + rule + separator];
