@@ -1,71 +1,86 @@
-name: Release Shadowrocket Rules
+name: Sync Shadowrocket config
 
 on:
   schedule:
-    # 每日8时开始
-    - cron:  '0 23 * * *'
-  
-  push:
-    branches:
-      - build
-    paths-ignore: 
-      - '**.md'
-      - 'LICENSE'
-      
-  pull_request_target:
-    branches:
-      - build
-    paths-ignore: 
-      - '**.md'
-      - 'LICENSE'
-
+    - cron: "30 1 * * *" # 09:30 Asia/Shanghai
   workflow_dispatch:
-  
-jobs:
-  Release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: build
-          path: build
 
-      - uses: actions/checkout@v4
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-lazy-group
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
         with:
           ref: release
-          path: release
 
-      - name: Install requirements
-        run: pip3 install -r build/requirements.txt
+      - name: Sync and customize lazy_group.conf
+        shell: bash
+        run: |
+          source_path="$RUNNER_TEMP/upstream-lazy_group.conf"
+          curl --fail --silent --show-error --location --retry 3 --max-time 30 \
+            --output "$source_path" \
+            https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/lazy_group.conf
+          node - "$source_path" <<'NODE'
+          const fs = require("node:fs");
 
-      - name: Build Rules
+          function customizeShadowrocket(source, rule, attribution) {
+            const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+            const headers = [...normalized.matchAll(/^\[([^\]\n]+)\][ \t]*$/gm)];
+            const names = headers.map((header) => header[1].toLowerCase());
+
+            for (const required of ["proxy group", "rule"]) {
+              if (names.filter((name) => name === required).length !== 1) {
+                throw new Error(`The upstream config must contain exactly one [${required}] section.`);
+              }
+            }
+
+            const preamble = normalized.slice(0, headers[0].index).trimEnd();
+            const sections = headers.flatMap((header, index) => {
+              const name = names[index];
+              if (name === "general") return [];
+
+              const end = headers[index + 1]?.index ?? normalized.length;
+              const section = normalized.slice(header.index, end);
+              if (name !== "proxy group") return [section];
+
+              const groups = section.replace(/^[ \t]*低倍率节点[ \t]*=[^\n]*\n?/gm, "");
+              const content = groups.replace(/\n+$/, "");
+              const separator = groups.slice(content.length);
+              return [content + "\n" + rule + separator];
+            });
+
+            const metadata = [preamble, ...attribution].filter(Boolean).join("\n");
+            return metadata + "\n\n" + sections.join("");
+          }
+
+          const rule = "低倍率节点 = url-test,policy-regex-filter=(?i)(实验|低倍率|低倍|(?<![\\d.])0\\.\\d+\\s*[x×倍]|[x×]\\s*0\\.\\d+|\\[\\s*0\\.\\d+\\s*\\])";
+          const attribution = [
+            "# 源文件 https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/blob/release/lazy_group.conf",
+            "# 原模板 https://github.com/LOWERTOP/Shadowrocket",
+            "# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
+            "# 此版本移除了通用设置并新增「低倍率节点」组。"
+          ];
+          const source = fs.readFileSync(process.argv[2], "utf8");
+          const result = customizeShadowrocket(source, rule, attribution);
+          fs.writeFileSync("lazy_group.conf", result, "utf8");
+          NODE
+
+      - name: Commit configuration changes
+        shell: bash
         run: |
-          cd build || exit 1
-          ./factory/auto_build.sh
-      
-      - name: Move files
-        run: |
-          cd build || exit 1
-          cp *.conf ../release/
-          cp -r figure ../release/
-          cp LICENSE ../release/
-          cp readme.md ../release/
-      
-      - name: Update lazy rules
-        run: |
-          cd release || exit 1
-          rm lazy.conf lazy_group.conf
-          curl -O https://raw.githubusercontent.com/LOWERTOP/Shadowrocket/main/lazy.conf
-          curl -O https://raw.githubusercontent.com/LOWERTOP/Shadowrocket/main/lazy_group.conf
-        
-      - name: Remove commits
-        run: |
-          cd release || exit 1
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git checkout --orphan latest_branch
-          git add -A
-          git commit -am "Nightly build"
-          git branch -D release
-          git branch -m release
-          git push -f origin release
+          if git diff --quiet -- lazy_group.conf; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- lazy_group.conf
+          git commit -m "Sync upstream Shadowrocket configuration"
+          git push origin HEAD:release
