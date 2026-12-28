@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "30 1 * * *" # 09:30 Asia/Shanghai
   workflow_dispatch:
+  push:
+    branches: [release]
+    paths: [.github/workflows/release.yml]
 
 permissions:
   contents: write
@@ -24,11 +27,8 @@ jobs:
       - name: Sync and customize lazy_group.conf
         shell: bash
         run: |
-          source_path="$RUNNER_TEMP/upstream-lazy_group.conf"
-          curl --fail --silent --show-error --location --retry 3 --max-time 30 \
-            --output "$source_path" \
-            https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/lazy_group.conf
-          node - "$source_path" <<'NODE'
+          node <<'NODE'
+          const { execFileSync } = require("node:child_process");
           const fs = require("node:fs");
 
           function addLowRateChoice(section) {
@@ -46,6 +46,9 @@ jobs:
 
           function customizeShadowrocket(source, rule, attribution) {
             const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+            if (/^\s*</.test(normalized)) {
+              throw new Error("Received an HTML/XML page instead of a Shadowrocket config.");
+            }
             const headers = [...normalized.matchAll(/^\[([^\]\n]+)\][ \t]*$/gm)];
             const names = headers.map((header) => header[1].toLowerCase());
 
@@ -62,7 +65,13 @@ jobs:
 
               const end = headers[index + 1]?.index ?? normalized.length;
               const section = normalized.slice(header.index, end);
+              if (name === "rule" && !/^[ \t]*[a-z][\w-]*[ \t]*,[ \t]*[^,\s]/im.test(section)) {
+                throw new Error("No active rules in [Rule].");
+              }
               if (name !== "proxy group") return [section];
+              if (!/^[ \t]*[^#;=\s][^=\n]*=[ \t]*\S/m.test(section)) {
+                throw new Error("No group definitions in [Proxy Group].");
+              }
 
               const groups = addLowRateChoice(section).replace(/^[ \t]*低倍率节点[ \t]*=[^\n]*\n?/gm, "");
               const content = groups.replace(/\n+$/, "");
@@ -81,9 +90,29 @@ jobs:
             "# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
             "# 此版本移除了通用设置并新增「低倍率节点」组。"
           ];
-          const source = fs.readFileSync(process.argv[2], "utf8");
-          const result = customizeShadowrocket(source, rule, attribution);
-          fs.writeFileSync("lazy_group.conf", result, "utf8");
+
+          function loadConfig() {
+            // Johnshall mirrors LOWERTOP and can serve a saved error page with HTTP 200.
+            const sources = [
+              "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/lazy_group.conf",
+              "https://raw.githubusercontent.com/LOWERTOP/Shadowrocket/main/lazy_group.conf"
+            ];
+            for (const url of sources) {
+              try {
+                const source = execFileSync("curl", [
+                  "--fail", "--silent", "--show-error", "--location", "--retry", "3", "--max-time", "30", url
+                ], { encoding: "utf8" });
+                const result = customizeShadowrocket(source, rule, attribution);
+                console.log(`Using validated config from ${url}`);
+                return result;
+              } catch (error) {
+                console.warn(`::warning::Rejected ${url}: ${error.message.split("\n")[0]}`);
+              }
+            }
+            throw new Error("Neither source provided a valid lazy_group.conf. Keeping the existing file.");
+          }
+
+          fs.writeFileSync("lazy_group.conf", loadConfig(), "utf8");
           NODE
 
       - name: Commit configuration changes
