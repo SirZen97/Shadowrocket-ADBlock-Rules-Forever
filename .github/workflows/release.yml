@@ -21,7 +21,7 @@ jobs:
         with:
           ref: release
 
-      - name: Sync and customize lazy_group.conf
+      - name: Sync the profile and generate its subscription module
         shell: bash
         run: |
           node <<'NODE'
@@ -42,6 +42,7 @@ jobs:
           }
 
           const testUrl = "https://www.google.com/generate_204";
+          const boundGroups = ["香港节点", "台湾节点", "日本节点", "新加坡节点", "韩国节点", "美国节点", "低倍率节点"];
 
           function configureUrlTests(section) {
             return section.replace(/^[ \t]*[^#;=\s][^=\n]*=[ \t]*url-test[ \t]*,[^\n]*$/gmi, (line) => {
@@ -96,10 +97,38 @@ jobs:
             "# 原模板 https://github.com/LOWERTOP/Shadowrocket",
             "# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
             "# 此版本移除了通用设置并新增「低倍率节点」组。",
-            "# 在本机运行 region-picker.js 统一切换地区组和低倍率组的订阅。",
-            "# 地区订阅组 = 香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,低倍率节点",
+            "# 可选模块 region-provider.sgmodule：在小火箭「配置 → 模块 → 统一订阅 → 编辑参数」填写一个订阅备注。",
+            "# 地区订阅组 = " + boundGroups.join(","),
             `# 首页测速请在「设置 > 延迟测试方法」选择 CONNECT，并在「URL 测试设置」中填入 ${testUrl}`
           ];
+
+          // Generate only the seven URL tests. The app substitutes the user's local
+          // subscription label after download, so no personal names enter the repo.
+          function providerModule(config) {
+            const section = config.split(/^\[Proxy Group\][ \t]*$/mi)[1].split(/^\[/m)[0];
+            const lines = section.split("\n");
+            const groups = boundGroups.map((name) => {
+              const found = lines.filter((line) => line.split("=", 1)[0].trim() === name);
+              const match = found[0]?.match(/^.*?=[ \t]*url-test[ \t]*,(.+)$/i);
+              if (found.length !== 1 || !match) throw new Error("Missing or ambiguous URL test: " + name);
+              const settings = match[1];
+              const fields = settings.split(/,(?=\s*[a-z][\w-]*\s*=)/i);
+              if (fields.filter(f => /^\s*policy-regex-filter\s*=\s*\S/i.test(f)).length !== 1 ||
+                  fields.some(f => !/^\s*(?:url|interval|timeout|tolerance|select|policy-regex-filter)\s*=/i.test(f) ||
+                    (!/^\s*policy-regex-filter\s*=/i.test(f) && f.includes(",")))) {
+                throw new Error("Unexpected subscription or setting in " + name);
+              }
+              return name + " = url-test,{{{订阅备注}}},use=true," + settings;
+            });
+            return [
+              "#!name=统一订阅",
+              "#!desc=香港、台湾、日本、新加坡、韩国、美国和低倍率节点共用一家订阅。请先编辑参数，再启用。",
+              "#!arguments=订阅备注:请填写首页订阅备注",
+              "#!arguments-desc=填写小火箭首页显示的一个订阅备注，保留大小写。请勿填写订阅链接、节点名或多个名称。",
+              "#!url=https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/region-provider.sgmodule",
+              "", ...attribution.slice(0, 3), "", "[Proxy Group]", ...groups, ""
+            ].join("\n");
+          }
 
           function loadConfig() {
             // Johnshall mirrors LOWERTOP and can serve a saved error page with HTTP 200.
@@ -113,8 +142,9 @@ jobs:
                   "--fail", "--silent", "--show-error", "--location", "--retry", "3", "--max-time", "30", url
                 ], { encoding: "utf8" });
                 const result = customizeShadowrocket(source, rule, attribution);
+                const moduleText = providerModule(result);
                 console.log(`Using validated config from ${url}`);
-                return result;
+                return { config: result, moduleText };
               } catch (error) {
                 console.warn(`::warning::Rejected ${url}: ${error.message.split("\n")[0]}`);
               }
@@ -122,17 +152,19 @@ jobs:
             throw new Error("Neither source provided a valid lazy_group.conf. Keeping the existing file.");
           }
 
-          fs.writeFileSync("lazy_group.conf", loadConfig(), "utf8");
+          const { config, moduleText } = loadConfig();
+          fs.writeFileSync("lazy_group.conf", config, "utf8");
+          fs.writeFileSync("region-provider.sgmodule", moduleText, "utf8");
           NODE
 
       - name: Commit configuration changes
         shell: bash
         run: |
-          if git diff --quiet -- lazy_group.conf; then
+          git add -- lazy_group.conf region-provider.sgmodule
+          if git diff --cached --quiet -- lazy_group.conf region-provider.sgmodule; then
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- lazy_group.conf
-          git commit -m "Sync upstream Shadowrocket configuration"
+          git commit -m "Sync Shadowrocket profile and subscription module"
           git push origin HEAD:release
