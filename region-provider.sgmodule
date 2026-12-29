@@ -1,18 +1,5 @@
-#!name=统一订阅
-#!desc=香港、台湾、日本、新加坡、韩国、美国和低倍率节点共用一家订阅。请先编辑参数，再启用。
-#!arguments=订阅备注:请填写首页订阅备注
-#!arguments-desc=填写小火箭首页显示的一个订阅备注，保留大小写。请勿填写订阅链接、节点名或多个名称。
+#!name=统一订阅（已停用）
+#!desc=请停用此旧模块。在小火箭首页把目标订阅的完整备注改为「启用」，更新并使用 lazy_group.conf。
 #!url=https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/region-provider.sgmodule
 
-# 源文件 https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/blob/release/lazy_group.conf
-# 原模板 https://github.com/LOWERTOP/Shadowrocket
-# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
-
-[Proxy Group]
-香港节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,select=0,policy-regex-filter=🇭🇰|HK|Hong|hong|香港|深港|沪港|京港|港
-台湾节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,select=0,policy-regex-filter=🇹🇼|TW|TWN|Taiwan|Taipei|taiwan|台湾|台灣|台北|台中|新北|彰化
-日本节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,select=0,policy-regex-filter=🇯🇵|JP|Japan|japan|Tokyo|tokyo|日本|东京|大阪|京日|苏日|沪日|上日|川日|深日|广日
-新加坡节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,select=0,policy-regex-filter=🇸🇬|SG|Sing|sing|新加坡|狮城|沪新|京新|深新|杭新|广新
-韩国节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,select=0,policy-regex-filter=🇰🇷|KR|Korea|korea|KOR|韩国|首尔|韩|韓|春川
-美国节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,select=0,policy-regex-filter=🇺🇸|US|USA|America|america|United States|美国|凤凰城|洛杉矶|西雅图|芝加哥|纽约|沪美
-低倍率节点 = url-test,{{{订阅备注}}},use=true,url=https://www.google.com/generate_204,interval=60,tolerance=30,timeout=5,policy-regex-filter=(?i)(实验|低倍率|低倍|(?<![\d.])0\.\d+\s*[x×倍]|[x×]\s*0\.\d+|\[\s*0\.\d+\s*\])
+# 旧地址仅保留迁移说明，不再尝试覆盖同名代理分组。
