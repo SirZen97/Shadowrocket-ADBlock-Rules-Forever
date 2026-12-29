@@ -295,18 +295,28 @@ INTP | Jack of all trades | I use Arch BTW
 
 ## 懒人配置-含策略组（同步自 [LOWERTOP/Shadowrocket](https://github.com/LOWERTOP/Shadowrocket)）
 
-不折腾，开箱即用。下载规则后可在 i -> 代理分组 中自行配置。
+[下载本仓库的 lazy_group.conf](https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/lazy_group.conf)
 
-- 配置简洁
-- 规则覆盖范围广
-- 国内外常用app单独分流
-- 添加自动切换延迟最低节点类型
-- 通过「代理分组」灵活调整流媒体分流策略
+可在「配置 → ⓘ → 代理分组」为不同应用选择策略。默认按地区匹配所有节点。
+
+### 统一切换地区订阅
+
+在 iPhone 上运行一次「地区订阅」，点选一家机场，香港、台湾、日本、新加坡、韩国和美国就会统一绑定这家订阅。各组仍按原来的地区正则独立测速，低倍率节点和服务策略保持不变。
+
+1. 在 Shadowrocket 的「数据 → iCloud」同步订阅和配置。确认 iCloud 云盘的 Shadowrocket 文件夹中有 `shadowrocket.v2.model` 和 `lazy_group.conf`。
+2. 在 [Scriptable](https://scriptable.app/) 新建脚本，粘贴 [region-picker.js](https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/region-picker.js) 并保存为「地区订阅」。可以在 Scriptable 设置的 File Bookmarks 中将上述文件夹添加为 `Shadowrocket`，省去每次选目录。
+3. 运行「地区订阅」，点一家订阅即可修改六组。回到 Shadowrocket，点配置文件 →「使用配置」。如果刷新了远程配置，请再选一次。
+
+脚本每次从 iCloud 文件的本机副本读取订阅备注，不发送网络请求，不修改订阅文件。请给订阅使用唯一的备注。修改前会将上一版配置保存在同目录的 `lazy_group.conf.region-picker.bak` 中。请勿分享订阅模型、个人配置或备份。
+
+<details>
+<summary>上游原版与二维码（不含本仓库的自定义设置）</summary>
 
 规则地址：<https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/lazy_group.conf>
 
 ![二维码](https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/figure/lazy_group.png)
 
+</details>
 
 ## 鸣谢
 

@@ -96,6 +96,8 @@ jobs:
             "# 原模板 https://github.com/LOWERTOP/Shadowrocket",
             "# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
             "# 此版本移除了通用设置并新增「低倍率节点」组。",
+            "# 在本机运行 region-picker.js 可为以下测速组统一选择一家订阅。",
+            "# 地区订阅组 = 香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点",
             `# 首页测速请在「设置 > 延迟测试方法」选择 CONNECT，并在「URL 测试设置」中填入 ${testUrl}`
           ];
 
