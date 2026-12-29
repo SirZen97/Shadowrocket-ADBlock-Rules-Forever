@@ -1,9 +1,9 @@
 // Variables used by Scriptable.
 // icon-color: blue; icon-glyph: plane;
 // 「地区订阅」在 Scriptable App 内运行。可给 Shadowrocket 文件夹添加同名文件书签。
-// 不发起网络请求。只读订阅模型，仅将订阅备注写入选定配置的地区测速组。
+// 不发起网络请求。只读订阅模型，仅将订阅备注写入地区组和低倍率组。
 
-const defaultGroups = ["香港节点", "台湾节点", "日本节点", "新加坡节点", "韩国节点", "美国节点"];
+const defaultGroups = ["香港节点", "台湾节点", "日本节点", "新加坡节点", "韩国节点", "美国节点", "低倍率节点"];
 
 function check(ok, reason) {
   if (!ok) throw new Error(reason);
@@ -105,7 +105,9 @@ function parseProfile(text) {
   const lines = text.split(/(\r?\n)/);
   const marker = text.match(/^#[ \t]*地区订阅组[ \t]*=([^\r\n]+)$/m);
   const targets = marker ? marker[1].split(",").map(x => x.trim()) : defaultGroups;
-  check(targets.length && new Set(targets).size === targets.length && targets.every(s => s && s !== "低倍率节点"),
+  // Older copies of the template only listed the six regions.
+  if (targets.length === 6 && defaultGroups.slice(0, 6).every(s => targets.includes(s))) targets.push("低倍率节点");
+  check(targets.length === defaultGroups.length && defaultGroups.every(s => targets.includes(s)),
     "地区订阅组清单有误，请检查配置开头的注释。");
   const groups = [];
   let inGroups = false;
@@ -126,7 +128,7 @@ function parseProfile(text) {
     const options = settings.filter(s => !/^\s*use\s*=/i.test(s));
     groups.push({ name, index, prefix, names, options });
   });
-  check(groups.length === targets.length, "找不到全部地区测速组，请确认选中了 lazy_group.conf。");
+  check(groups.length === targets.length, "未找到完整的地区组和低倍率组，请确认选中了本仓库的 lazy_group.conf。");
   function bind(provider) {
     check(safeName(provider), "请选择一个有唯一备注的订阅。");
     const copy = lines.slice();
@@ -186,7 +188,7 @@ async function runPicker() {
   const status = same ? "当前使用 " + current : allOpen ? "当前未限定订阅" : "当前各组设置不同";
   const sheet = new Alert();
   sheet.title = "地区订阅";
-  sheet.message = status + "。选一家，同步修改 " + profile.groups.length + " 个地区。"
+  sheet.message = status + "。选一家，同时修改六个地区组和低倍率组。"
     + (titles.length === providers.length ? "" : "\n已略过空白、重名或格式不兼容的备注。");
   for (const name of providers) sheet.addAction(same && name === current ? "✓ " + name : name);
   sheet.addCancelAction("取消");

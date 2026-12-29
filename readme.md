@@ -299,13 +299,13 @@ INTP | Jack of all trades | I use Arch BTW
 
 可在「配置 → ⓘ → 代理分组」为不同应用选择策略。默认按地区匹配所有节点。
 
-### 统一切换地区订阅
+### 统一切换地区组和低倍率组的订阅
 
-在 iPhone 上运行一次「地区订阅」，点选一家机场，香港、台湾、日本、新加坡、韩国和美国就会统一绑定这家订阅。各组仍按原来的地区正则独立测速，低倍率节点和服务策略保持不变。
+在 iPhone 上运行「地区订阅」，点选一家机场，香港、台湾、日本、新加坡、韩国、美国和低倍率节点就会统一绑定这家订阅。各组仍按各自的正则独立筛选和测速。若某家没有符合低倍率条件的节点，该组就没有可选节点。
 
 1. 在 Shadowrocket 的「数据 → iCloud」同步订阅和配置。确认 iCloud 云盘的 Shadowrocket 文件夹中有 `shadowrocket.v2.model` 和 `lazy_group.conf`。
 2. 在 [Scriptable](https://scriptable.app/) 新建脚本，粘贴 [region-picker.js](https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/region-picker.js) 并保存为「地区订阅」。可以在 Scriptable 设置的 File Bookmarks 中将上述文件夹添加为 `Shadowrocket`，省去每次选目录。
-3. 运行「地区订阅」，点一家订阅即可修改六组。回到 Shadowrocket，点配置文件 →「使用配置」。如果刷新了远程配置，请再选一次。
+3. 运行「地区订阅」，点一家订阅即可修改七组。回到 Shadowrocket，点配置文件 →「使用配置」。如果刷新了远程配置，请再选一次。
 
 脚本每次从 iCloud 文件的本机副本读取订阅备注，不发送网络请求，不修改订阅文件。请给订阅使用唯一的备注。修改前会将上一版配置保存在同目录的 `lazy_group.conf.region-picker.bak` 中。请勿分享订阅模型、个人配置或备份。
 
