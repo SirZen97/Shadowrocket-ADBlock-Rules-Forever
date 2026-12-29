@@ -41,6 +41,16 @@ jobs:
             });
           }
 
+          const testUrl = "https://www.google.com/generate_204";
+
+          function configureUrlTests(section) {
+            return section.replace(/^[ \t]*[^#;=\s][^=\n]*=[ \t]*url-test[ \t]*,[^\n]*$/gmi, (line) => {
+              const [group, ...fields] = line.split(",");
+              const other = fields.filter((field) => !/^\s*(?:url|interval|tolerance|timeout)\s*=/i.test(field));
+              return [group, `url=${testUrl}`, "interval=60", "tolerance=30", "timeout=5", ...other].join(",");
+            });
+          }
+
           function customizeShadowrocket(source, rule, attribution) {
             const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
             if (/^\s*</.test(normalized)) {
@@ -73,7 +83,7 @@ jobs:
               const groups = addLowRateChoice(section).replace(/^[ \t]*低倍率节点[ \t]*=[^\n]*\n?/gm, "");
               const content = groups.replace(/\n+$/, "");
               const separator = groups.slice(content.length);
-              return [content + "\n" + rule + separator];
+              return [configureUrlTests(content + "\n" + rule + separator)];
             });
 
             const metadata = [preamble, ...attribution].filter(Boolean).join("\n");
@@ -85,7 +95,8 @@ jobs:
             "# 源文件 https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/blob/release/lazy_group.conf",
             "# 原模板 https://github.com/LOWERTOP/Shadowrocket",
             "# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
-            "# 此版本移除了通用设置并新增「低倍率节点」组。"
+            "# 此版本移除了通用设置并新增「低倍率节点」组。",
+            `# 首页测速请在「设置 > 延迟测试方法」选择 CONNECT，并在「URL 测试设置」中填入 ${testUrl}`
           ];
 
           function loadConfig() {
