@@ -1,5 +1,0 @@
-#!name=统一订阅（已停用）
-#!desc=请停用此旧模块。在小火箭首页把目标订阅的完整备注改为「启用」，更新并使用 lazy_group.conf。
-#!url=https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/region-provider.sgmodule
-
-# 旧地址仅保留迁移说明，不再尝试覆盖同名代理分组。

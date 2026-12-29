@@ -115,8 +115,7 @@ jobs:
             "# 原模板 https://github.com/LOWERTOP/Shadowrocket",
             "# 许可协议 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
             "# 此版本移除了通用设置并新增「低倍率节点」组。",
-            "# 请停用旧的「统一订阅」模块。首页仅保留一个订阅的完整备注为「" + subscription + "」，然后使用配置。",
-            "# 地区订阅组 = " + boundGroups.join(","),
+            "# 在首页仅将目标订阅的完整备注设为「" + subscription + "」，六个地区组和低倍率组共用该订阅。",
             `# 首页测速请在「设置 > 延迟测试方法」选择 CONNECT，并在「URL 测试设置」中填入 ${testUrl}`
           ];
 

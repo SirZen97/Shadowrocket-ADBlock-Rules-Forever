@@ -297,29 +297,13 @@ INTP | Jack of all trades | I use Arch BTW
 
 [下载本仓库的 lazy_group.conf](https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/lazy_group.conf)
 
-可在「配置 → ⓘ → 代理分组」为不同应用选择策略。选用下列七个组时，请先在首页设置订阅备注。
+香港、台湾、日本、新加坡、韩国、美国和低倍率七个组共用一个订阅，各组独立筛选节点和测速。
 
-### 统一切换地区组和低倍率组的订阅
+1. 在 Shadowrocket 首页点目标订阅右侧的 ⓘ，将「备注」改为 `启用` 并保存。只填这两个字，确保只有一个订阅使用这个备注。
+2. 在「配置」中点本仓库的 `lazy_group.conf` →「更新配置」→「使用配置」。远程更新会覆盖本地配置文件的修改。
+3. 在「代理分组」中点「日本节点」右侧的 ⓘ，确认「服务器节点」只勾选了 `启用`。若订阅中没有符合筛选条件的节点，对应组可能为空。
 
-在首页把目标订阅的完整备注改为 **启用**。香港、台湾、日本、新加坡、韩国、美国和低倍率七组都在主配置中直接使用 `启用,use=true`，各组仍按原正则筛选和独立测速。服务策略里的 `PROXY` 和 `DIRECT` 保持原义。
-
-1. 如果曾安装「统一订阅」模块，请先停用。旧模块未能在实测中限制主配置的同名分组。
-2. 在首页点目标订阅右边的 ⓘ，把「备注」改为 `启用` 并保存。只填这两个字，保留原订阅地址，确保只有一家订阅使用这个备注。
-3. 在「配置」中点本仓库的 `lazy_group.conf` →「更新配置」→「使用配置」。更新前请留意，远程版本会覆盖本地编辑。
-4. 点「日本节点」右侧的 ⓘ，确认「订阅」开关已打开，「服务器节点」只勾选了 `启用`。查看下方的候选节点。若目标订阅没有匹配的地区或低倍率节点，相应组可能为空。
-
-换订阅时，把上一家的备注改回原名，再将下一家的备注改为 `启用`，重新点「使用配置」。远程更新沿用这个固定备注。整个过程都在 Shadowrocket 内完成，无需 iCloud 或额外模块。
-
-<details>
-<summary>可选方式：用 Scriptable 读取 iCloud 同步的订阅列表（不用改备注，远程更新后需重选）</summary>
-
-1. 在 Shadowrocket 的「数据 → iCloud」同步订阅和配置。确认 iCloud 云盘的 Shadowrocket 文件夹中有 `shadowrocket.v2.model` 和 `lazy_group.conf`。
-2. 在 [Scriptable](https://scriptable.app/) 新建脚本，粘贴 [region-picker.js](https://raw.githubusercontent.com/SirZen97/Shadowrocket-ADBlock-Rules-Forever/release/region-picker.js) 并保存为「地区订阅」。可以在 Scriptable 设置的 File Bookmarks 中将上述文件夹添加为 `Shadowrocket`，省去每次选目录。
-3. 运行「地区订阅」，点一家订阅即可修改七组。回到 Shadowrocket，点配置文件 →「使用配置」。如果刷新了远程配置，请再选一次。
-
-脚本每次从 iCloud 文件的本机副本读取订阅备注，不发送网络请求，不修改订阅文件。请给订阅使用唯一的备注。修改前会将上一版配置保存在同目录的 `lazy_group.conf.region-picker.bak` 中。请勿分享订阅模型、个人配置或备份。
-
-</details>
+**切换订阅**时，先把原订阅的备注改回原名，再把新订阅的备注改为 `启用`，重新点「使用配置」即可。远程更新后仍沿用这个备注。
 
 <details>
 <summary>上游原版与二维码（不含本仓库的自定义设置）</summary>
